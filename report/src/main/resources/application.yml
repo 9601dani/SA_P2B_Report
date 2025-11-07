@@ -1,12 +1,61 @@
 server:
-  port: 8010
+  port: 8011
+  error:
+    include-message: always
+    include-binding-errors: always
+
+  servlet:
+    context-path: /api/report
+
+logging:
+  level:
+    root: warn
+    org:
+      springframework:
+        web: debug
+        data:
+          rest: debug
 
 spring:
   application:
-    name: report
+    name: report-service
+
+  datasource:
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    url: jdbc:postgresql://${DB_HOST}/${DB_DATABASE}
+
+  jackson:
+    time-zone: "America/Guatemala"
+    mapper:
+      "[ACCEPT_CASE_INSENSITIVE_ENUMS]": true
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+
+security:
+  rsa:
+    public-key: classpath:certs/public-key.pem
 
 springdoc:
   swagger-ui:
     path: /docs
   api-docs:
     path: /api-docs
+
+rabbitmq:
+  host: ${RABBIT_HOST:localhost}
+  port: ${RABBIT_PORT:5672}
+  username: ${RABBIT_USER:guest}
+  password: ${RABBIT_PASS:guest}
+
+  queues:
+    ad_paid: ad.paid.queue
+    wallet_payment_completed: wallet.payment.completed.queue
